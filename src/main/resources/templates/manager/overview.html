@@ -4,14 +4,12 @@
     <title>Manager Dashboard & Overview - Digital Skills for Wales</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-    <!-- Combined CSS Styles -->
     <link rel="stylesheet" th:href="@{/styles/govuk-frontend.css}">
     <link rel="stylesheet" th:href="@{/styles/global.css}">
     <link rel="stylesheet" th:href="@{/styles/header-footer.css}">
     <link rel="stylesheet" th:href="@{/styles/manager/manager-dashboard.css}">
     <link rel="stylesheet" th:href="@{/styles/manager/overview.css}">
 
-    <!-- Chart.js Library -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="govuk-template__body dsfw-page">
@@ -28,42 +26,31 @@
             </div>
         </div>
 
-        <!-- Dashboard Stats Section -->
         <div class="govuk-grid-row govuk-!-margin-bottom-6">
             <div class="govuk-grid-column-one-third">
                 <div class="dashboard-card">
                     <h3 class="govuk-heading-s govuk-!-margin-bottom-1">Total Members</h3>
-                    <!--<p class="govuk-body govuk-!-font-size-48 govuk-!-font-weight-bold govuk-!-margin-bottom-0"
-                       th:text="${stats['totalMembers']}">0</p> -->
+                    <p class="govuk-body govuk-!-font-size-48 govuk-!-font-weight-bold govuk-!-margin-bottom-0"
+                       th:text="${stats['totalMembers']}">0</p>
                 </div>
             </div>
             <div class="govuk-grid-column-one-third">
                 <div class="dashboard-card">
                     <h3 class="govuk-heading-s govuk-!-margin-bottom-1">Assessments Completed</h3>
-                    <!--<p class="govuk-body govuk-!-font-size-48 govuk-!-font-weight-bold govuk-!-margin-bottom-0"
-                       th:text="${stats['completedAssessments']}">0</p>-->
+                    <p class="govuk-body govuk-!-font-size-48 govuk-!-font-weight-bold govuk-!-margin-bottom-0"
+                       th:text="${stats['completedAssessments']}">0</p>
                 </div>
             </div>
-            <!-- <div class="govuk-grid-column-one-third">
-                <div class="dashboard-card">
-                    <h3 class="govuk-heading-s govuk-!-margin-bottom-1">Pending Actions</h3>
-                    <p class="govuk-body govuk-!-font-size-48 govuk-!-font-weight-bold govuk-!-margin-bottom-0"
-                       th:text="${stats['pendingAssessments']}">0</p>
-                </div>
-            </div> -->
         </div>
 
         <div class="govuk-grid-row">
-            <!-- Main Content Column (Chart + Table) -->
             <div class="govuk-grid-column-two-thirds">
 
-                <!-- Radar Chart Section -->
                 <h2 class="govuk-heading-l">Team Skill Profile</h2>
                 <div class="govuk-!-margin-bottom-6" style="position: relative; height: 400px; width: 100%;">
                     <canvas id="teamSkillRadarChart"></canvas>
                 </div>
 
-                <!-- Skill Gaps Table -->
                 <h2 class="govuk-heading-l">Identified Skill Gaps</h2>
                 <p class="govuk-body" th:if="${#lists.isEmpty(skillGaps)}">
                     No significant skill gaps identified yet. Wait for more members to complete the assessment.
@@ -90,7 +77,6 @@
                 </table>
             </div>
 
-            <!-- Team Management Sidebar -->
             <div class="govuk-grid-column-one-third">
                 <h2 class="govuk-heading-m">Team Management</h2>
                 <ul class="govuk-list govuk-list--spaced">
@@ -104,14 +90,9 @@
                         <a href="#" class="govuk-link">Export report</a>
                     </li>
                 </ul>
-
-                <!-- <div class="govuk-inset-text">
-                    Next review due: <strong>30 March 2025</strong>
-                </div> -->
             </div>
         </div>
 
-        <!-- Merged Member Overview Section -->
         <div class="govuk-grid-row govuk-!-margin-top-6" id="member-list">
             <div class="govuk-grid-column-full">
                 <h2 class="govuk-heading-l">Team Members</h2>
@@ -119,7 +100,6 @@
                 <table class="govuk-table">
                     <thead class="govuk-table__head">
                     <tr class="govuk-table__row">
-                        <!--    <th scope="col" class="govuk-table__header">User ID</th> -- this isn't usually shown to managers -->
                         <th scope="col" class="govuk-table__header">Name</th>
                         <th scope="col" class="govuk-table__header">Role</th>
                         <th scope="col" class="govuk-table__header">Status</th>
@@ -128,8 +108,6 @@
                     </thead>
                     <tbody class="govuk-table__body">
                     <tr class="govuk-table__row" th:each="member : ${members}">
-                        <!-- <td class="govuk-table__cell" th:text="${member.userId}">ID</td> -->
-
                         <td class="govuk-table__cell govuk-!-font-weight-bold" th:text="${member.name}">John Doe</td>
 
                         <td class="govuk-table__cell">
@@ -147,9 +125,20 @@
                         </td>
 
                         <td class="govuk-table__cell">
-                            <a th:href="@{'/manager/individualReport/' + ${team.id} + '/' + ${member.userId}}" type="button" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+                            <a th:if="${member.lastSubmissionDate != null}"
+                               th:href="@{'/manager/individualReport/' + ${team.id} + '/' + ${member.userId}}"
+                               class="govuk-button govuk-button--secondary"
+                               data-module="govuk-button">
                                 View Results
                             </a>
+
+                            <button th:if="${member.lastSubmissionDate == null}"
+                                    disabled="disabled"
+                                    aria-disabled="true"
+                                    class="govuk-button govuk-button--secondary govuk-button--disabled"
+                                    data-module="govuk-button">
+                                View Results
+                            </button>
                         </td>
                     </tr>
                     </tbody>
@@ -165,47 +154,72 @@
 <script th:src="@{/scripts/govuk-frontend.js}"></script>
 <script th:src="@{/scripts/gov-init.js}"></script>
 
-<!-- Radar Chart Initialization -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-// 1. Get the canvas element from your HTML
-const ctx = document.getElementById('teamSkillRadarChart');
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('teamSkillRadarChart');
 
-// Check if the element exists to avoid errors on pages without the chart
-if (ctx) {
-// 2. Fetch data from your Spring Boot API
-fetch('/api/charts/skills-average')
-.then(response => {
-if (!response.ok) {
-throw new Error('Network response was not ok');
-}
-return response.json();
-})
-.then(chartData => {
+        // Access the team ID from Thymeleaf model
+        const teamId = [[${team.id}]];
 
+        if (ctx && teamId) {
+            // Updated fetch URL to match ChartsController
+            fetch(`/api/charts/team-averages?teamId=${teamId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(chartData => {
+                    // Check if data exists before rendering
+                    if (!chartData || !chartData.datasets || chartData.datasets.length === 0) {
+                         console.log("No assessment data available for chart.");
+                         return;
+                    }
 
-new Chart(ctx, {
-type: 'radar',
-data: chartData,
-options: {
-responsive: true,
-plugins: {
-legend: {
-position: 'top',
-},
-title: {
-display: true,
-text: 'Team Competency Overview'
-}
-}
-}
-});
-})
-.catch(error => {
-console.error('Error fetching chart data:', error);
-});
-}
-});
+                    new Chart(ctx, {
+                        type: 'radar',
+                        data: chartData,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    angleLines: { color: '#b1b4b6' }, // GovUK Grey
+                                    grid: { color: '#b1b4b6' },
+                                    pointLabels: {
+                                        font: { size: 14 },
+                                        color: '#0b0c0c' // GovUK Black
+                                    },
+                                    suggestedMin: 0,
+                                    suggestedMax: 5,
+                                    ticks: {
+                                        stepSize: 1,
+                                        backdropColor: 'transparent'
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    labels: {
+                                        font: { size: 14 },
+                                        color: '#0b0c0c'
+                                    }
+                                },
+                                title: {
+                                    display: false,
+                                    text: 'Team Competency Overview'
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching chart data:', error);
+                });
+        }
+    });
 </script>
 </body>
 </html>

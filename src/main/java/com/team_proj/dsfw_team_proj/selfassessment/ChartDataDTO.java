@@ -7,7 +7,7 @@ import java.util.List;
 @Data
 @Builder
 public class ChartDataDTO {
-    //holds skill names
+    //holds skill category names
     private List<String> labels;
 
     //holds corresponding skill scores

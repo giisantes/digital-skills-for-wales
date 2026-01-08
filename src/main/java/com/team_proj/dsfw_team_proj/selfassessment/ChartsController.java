@@ -1,74 +1,128 @@
 package com.team_proj.dsfw_team_proj.selfassessment;
 
-import lombok.RequiredArgsConstructor;
+import com.team_proj.dsfw_team_proj.teams.TeamService;
+import com.team_proj.dsfw_team_proj.manager.TeamMemberDTO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import static java.util.stream.Collectors.*;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/charts")
-@RequiredArgsConstructor
 public class ChartsController {
 
-    private final CategoryRepository categoryRepository;
-    private final AssessmentResponseRepository assessmentResponseRepository;
-    private final AssessmentSubmissionRepository assessmentSubmissionRepository;
+    private final SelfAssessmentService selfAssessmentService;
+    private final TeamService teamService;
 
-    @GetMapping("/skills-average")
-    public ChartDataDTO getSkillAverages() {
-        // fetch all skills and responses from the database
-        List<Category> categories = categoryRepository.findAll();
-        List<AssessmentResponse> responses = assessmentResponseRepository.findAll();
+    @Autowired
+    public ChartsController(SelfAssessmentService selfAssessmentService, TeamService teamService) {
+        this.selfAssessmentService = selfAssessmentService;
+        this.teamService = teamService;
+    }
 
-        // Groups responses by category ID and calculate the average score
-        Map<Long, Double> averageScores = responses.stream()
-                .filter(r -> r.getSkill() != null && r.getSkill().getCategory() != null)
-                .collect(Collectors.groupingBy(
-                        r -> r.getSkill().getCategory().getId(),
-                        Collectors.averagingInt(AssessmentResponse::getScore)
-                ));
-        // prepare the lists for the DTO
-        List<String> labels = new ArrayList<>();
-        List<Double> dataPoints = new ArrayList<>();
+    @GetMapping("/team-averages")
+    public ResponseEntity<ChartDataDTO> getTeamAverages(@RequestParam Long teamId) {
+        List<TeamMemberDTO> members = teamService.getTeamMembers(teamId);
+        List<AssessmentSubmission> latestSubmissions = new ArrayList<>();
 
-        for (Category category : categories) {
-            labels.add(category.getName());
+        for (TeamMemberDTO member : members) {
+            AssessmentSubmission submission = selfAssessmentService.getLatestSubmission(member.getUserId());
+            if (submission != null) {
+                latestSubmissions.add(submission);
+            }
+        }
 
-            Double avg = averageScores.getOrDefault(category.getId(), 0.0);
-            dataPoints.add(avg);
+        if (latestSubmissions.isEmpty()) {
+            return ResponseEntity.ok(ChartDataDTO.builder()
+                    .labels(Collections.emptyList())
+                    .datasets(Collections.emptyList())
+                    .build());
+        }
+
+        Map<String, List<Integer>> categoryScores = new HashMap<>();
+
+        for (AssessmentSubmission submission : latestSubmissions) {
+            for (AssessmentResponse response : submission.getResponses()) {
+
+                if (response.getSkill() != null && response.getSkill().getCategory() != null) {
+                    Category category = response.getSkill().getCategory();
+                    categoryScores.computeIfAbsent(category.getName(), k -> new ArrayList<>())
+                            .add(response.getScore());
+                }
+            }
+        }
+
+        List<String> labels = new ArrayList<>(categoryScores.keySet());
+        List<Double> data = new ArrayList<>();
+
+        for (String label : labels) {
+            List<Integer> scores = categoryScores.get(label);
+            double average = scores.stream().mapToInt(Integer::intValue).average().orElse(0.0);
+            data.add(average);
         }
 
         ChartDataDTO.Dataset dataset = ChartDataDTO.Dataset.builder()
-                .label("Average Team Competency")
-                .data(dataPoints)
+                .label("Team Average")
+                .data(data)
                 .backgroundColor("rgba(54, 162, 235, 0.5)")
                 .borderColor("rgba(54, 162, 235, 1)")
                 .borderWidth(1)
                 .build();
 
-        long totalSubmissions = assessmentSubmissionRepository.count();
+        return ResponseEntity.ok(ChartDataDTO.builder()
+                .labels(labels)
+                .datasets(Collections.singletonList(dataset))
+                .build());
+    }
 
-        Double overallAvg = 0.0;
-        if (!responses.isEmpty()) {
-            overallAvg= responses.stream()
-                    .collect(Collectors.averagingInt(AssessmentResponse::getScore));
+    @GetMapping("/individual-averages")
+    public ResponseEntity<ChartDataDTO> getIndividualAverages(@RequestParam Long userId) {
+        AssessmentSubmission submission = selfAssessmentService.getLatestSubmission(userId);
+
+        if (submission == null) {
+            return ResponseEntity.ok(ChartDataDTO.builder()
+                    .labels(Collections.emptyList())
+                    .datasets(Collections.emptyList())
+                    .build());
         }
 
-        ChartDataDTO.SummaryStats summary = ChartDataDTO.SummaryStats.builder()
-                .overallAverageScore(overallAvg)
-                .totalSubmissions(totalSubmissions)
+        Map<String, List<Integer>> categoryScores = new HashMap<>();
+
+        for (AssessmentResponse response : submission.getResponses()) {
+            if (response.getSkill() != null && response.getSkill().getCategory() != null) {
+                Category category = response.getSkill().getCategory();
+                categoryScores.computeIfAbsent(category.getName(), k -> new ArrayList<>())
+                        .add(response.getScore());
+            }
+        }
+
+        List<String> labels = new ArrayList<>(categoryScores.keySet());
+        List<Double> data = new ArrayList<>();
+
+        for (String label : labels) {
+            List<Integer> scores = categoryScores.get(label);
+            double average = scores.stream()
+                    .mapToInt(Integer::intValue)
+                    .average()
+                    .orElse(0.0);
+            data.add(average);
+        }
+
+        ChartDataDTO.Dataset dataset = ChartDataDTO.Dataset.builder()
+                .label("Individual Results")
+                .data(data)
+                .backgroundColor("rgba(75, 192, 192, 0.5)")
+                .borderColor("rgba(75, 192, 192, 1)")
+                .borderWidth(1)
                 .build();
 
-        return ChartDataDTO.builder()
+        return ResponseEntity.ok(ChartDataDTO.builder()
                 .labels(labels)
-                .datasets(List.of(dataset))
-                .build();
+                .datasets(Collections.singletonList(dataset))
+                .build());
     }
 }

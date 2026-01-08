@@ -1,90 +1,184 @@
 <!DOCTYPE html>
-<html lang="en" class="govuk-template" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <title>Individual Result - Digital Skills for Wales</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Member Results - Digital Skills for Wales</title>
-
-    <meta name="theme-color" content="#0b0c0c">
 
     <link rel="stylesheet" th:href="@{/styles/govuk-frontend.css}">
     <link rel="stylesheet" th:href="@{/styles/global.css}">
     <link rel="stylesheet" th:href="@{/styles/header-footer.css}">
+    <link rel="stylesheet" th:href="@{/styles/manager/manager-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/styles/manager/overview.css}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        .chart-container { position: relative; height: 400px; width: 100%; }
+        .competency-score {
+            font-weight: bold;
+            display: inline-block;
+            min-width: 40px;
+        }
+        .competency-bar-container {
+            background-color: #f3f2f1;
+            height: 10px;
+            width: 100%;
+            margin-top: 5px;
+            border-radius: 5px;
+        }
+        .competency-bar-fill {
+            height: 100%;
+            background-color: #1d70b8; /* GovUK Blue */
+            border-radius: 5px;
+        }
     </style>
 </head>
+<body class="govuk-template__body dsfw-page">
 
-<body class="govuk-template__body">
+<div th:replace="~{fragments/HeaderAndFooter :: mainHeader}"></div>
 
-<a class="govuk-skip-link" href="#main-content">Skip to main content</a>
+<div class="govuk-width-container">
+    <a href="#" th:href="@{'/manager/overview/' + ${teamId}}" class="govuk-back-link">Back to Team Overview</a>
 
-<div class="dsfw-page">
+    <main class="govuk-main-wrapper" id="main-content" role="main">
 
-    <div th:replace="~{fragments/HeaderAndFooter :: mainHeader}"></div>
+        <div class="govuk-grid-row">
+            <div class="govuk-grid-column-full">
+                <span class="govuk-caption-xl">Individual Report</span>
+                <h1 class="govuk-heading-xl" th:text="${memberName != null ? memberName + '''s Results' : 'Member Results'}">
+                    Member Results
+                </h1>
+            </div>
+        </div>
 
-    <div class="govuk-width-container">
-        <a th:href="@{'/manager/overview/' + ${team.id}}" class="govuk-back-link">Back to Team Results</a>
-
-        <main class="govuk-main-wrapper" id="main-content" role="main">
-
-            <div class="govuk-grid-row">
-                <div class="govuk-grid-column-two-thirds">
-                    <span class="govuk-caption-xl">Individual Assessment</span>
-                    <h1 class="govuk-heading-xl" id="member-name-heading">
-                        <span th:text="${user.firstName} + ' ' + ${user.lastName}">Member Name</span>
-                    </h1>
-
-                    <div class="govuk-inset-text">
-                        This view compares the individual's self-assessment against the current team average (dotted line).
-                    </div>
+        <div class="govuk-grid-row">
+            <div class="govuk-grid-column-two-thirds">
+                <h2 class="govuk-heading-l">Skill Profile</h2>
+                <div class="chart-container" style="position: relative; height: 500px; width: 100%;">
+                    <canvas id="individualSkillRadarChart"></canvas>
                 </div>
             </div>
 
-            <div class="govuk-grid-row">
-                <div class="govuk-grid-column-one-half">
-                    <div class="govuk-summary-card">
-                        <div class="govuk-summary-card__title-wrapper">
-                            <h2 class="govuk-summary-card__title">Gap Analysis</h2>
-                        </div>
-                        <div class="govuk-summary-card__content">
-                            <div class="chart-container">
-                                <canvas id="memberRadarChart"></canvas>
-                            </div>
-                            <div class="govuk-body-s govuk-!-margin-top-4 govuk-!-text-align-center">
-                                <span style="color: #1d70b8; font-weight: bold;">&#9679; Individual</span>
-                                <span class="govuk-!-margin-left-2" style="color: #b1b4b6; font-weight: bold;">&#9679; Team Average</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="govuk-grid-column-one-third">
+                <h2 class="govuk-heading-m">Competency Breakdown</h2>
+                <p class="govuk-body-s govuk-hint">Breakdown of scores by category.</p>
 
-                <div class="govuk-grid-column-one-half">
-                    <h2 class="govuk-heading-m">Competency Breakdown</h2>
-                    <dl class="govuk-summary-list" id="member-score-list">
-                    </dl>
+                <table class="govuk-table" id="competencyTable">
+                    <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                        <th scope="col" class="govuk-table__header">Category</th>
+                        <th scope="col" class="govuk-table__header govuk-table__header--numeric">Score</th>
+                    </tr>
+                    </thead>
+                    <tbody class="govuk-table__body" id="competencyTableBody">
+                    <tr class="govuk-table__row">
+                        <td class="govuk-table__cell" colspan="2">Loading data...</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div class="govuk-inset-text">
+                    <p class="govuk-body">
+                        Scores are calculated based on the user's latest self-assessment submission.
+                    </p>
                 </div>
             </div>
+        </div>
 
-            <div class="govuk-button-group govuk-!-margin-top-6">
-                <button class="govuk-button" data-module="govuk-button">
-                    Assign Training
-                </button>
-                <button class="govuk-button govuk-button--secondary" data-module="govuk-button">
-                    Export PDF
-                </button>
-            </div>
-
-        </main>
-    </div>
-
-    <div th:replace="~{fragments/HeaderAndFooter :: mainFooter}"></div>
+    </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div th:replace="~{fragments/HeaderAndFooter :: mainFooter}"></div>
+
 <script th:src="@{/scripts/govuk-frontend.js}"></script>
-<script src="/scripts/team-results-mock.js"></script>
+<script th:src="@{/scripts/gov-init.js}"></script>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('individualSkillRadarChart');
+        const tableBody = document.getElementById('competencyTableBody');
+
+        // Access userId from Thymeleaf model
+        const userId = [[${userId}]];
+
+        if (ctx && userId) {
+            fetch(`/api/charts/individual-averages?userId=${userId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(chartData => {
+                    // 1. RENDER CHART
+                    if (!chartData || !chartData.datasets || chartData.datasets.length === 0) {
+                        ctx.parentNode.innerHTML = '<p class="govuk-body">No assessment data available for this user.</p>';
+                        tableBody.innerHTML = '<tr class="govuk-table__row"><td class="govuk-table__cell" colspan="2">No data available</td></tr>';
+                        return;
+                    }
+
+                    new Chart(ctx, {
+                        type: 'radar',
+                        data: chartData,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    angleLines: { color: '#b1b4b6' },
+                                    grid: { color: '#b1b4b6' },
+                                    pointLabels: {
+                                        font: { size: 14 },
+                                        color: '#0b0c0c'
+                                    },
+                                    suggestedMin: 0,
+                                    suggestedMax: 5,
+                                    ticks: {
+                                        stepSize: 1,
+                                        backdropColor: 'transparent'
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+
+                    // 2. RENDER COMPETENCY BREAKDOWN TABLE (RIGHT COLUMN)
+                    // The API returns 'labels' (categories) and 'datasets[0].data' (scores)
+                    const categories = chartData.labels;
+                    const scores = chartData.datasets[0].data;
+
+                    // Clear loading message
+                    tableBody.innerHTML = '';
+
+                    categories.forEach((category, index) => {
+                        const score = scores[index] || 0;
+                        const percentage = (score / 5) * 100; // Assuming max score is 5
+
+                        const row = document.createElement('tr');
+                        row.classList.add('govuk-table__row');
+
+                        row.innerHTML = `
+                            <td class="govuk-table__cell">
+                                <span class="govuk-body-s govuk-!-font-weight-bold">${category}</span>
+                                <div class="competency-bar-container">
+                                    <div class="competency-bar-fill" style="width: ${percentage}%;"></div>
+                                </div>
+                            </td>
+                            <td class="govuk-table__cell govuk-table__cell--numeric">
+                                <span class="competency-score">${score.toFixed(1)}</span>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                    tableBody.innerHTML = '<tr class="govuk-table__row"><td class="govuk-table__cell" colspan="2">Error loading data</td></tr>';
+                });
+        }
+    });
+</script>
 
 </body>
 </html>

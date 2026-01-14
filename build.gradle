@@ -6,7 +6,7 @@ plugins {
 
 group = 'com.team_proj'
 version = '0.0.1-SNAPSHOT'
-description = 'DSFW_team_proj'
+description = 'dsfw_individual_fork'
 
 java {
     toolchain {

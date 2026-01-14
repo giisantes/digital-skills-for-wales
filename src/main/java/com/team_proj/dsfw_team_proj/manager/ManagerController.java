@@ -41,10 +41,6 @@ public class ManagerController {
     public String showManagerOverview(@PathVariable Long teamId, Model model, Principal principal) {
         UserEntity user = userService.findByEmail(principal.getName());
 
-        if (!teamService.isManager(user, teamId)) {
-            return "redirect:/home";
-        }
-
         List<TeamMemberDTO> members = managerService.getTeamMembers(teamId);
 
         TeamEntity team = teamRepository.findById(teamId)
@@ -66,10 +62,6 @@ public class ManagerController {
     @GetMapping("individualReport/{teamId}/{userId}")
     public String showIndividualReport(@PathVariable Long teamId, @PathVariable Long userId, Model model, Principal principal) {
         UserEntity loggedInUser = userService.findByEmail(principal.getName());
-
-        if (!teamService.isManager(loggedInUser, teamId)) {
-            return "redirect:/home";
-        }
 
         TeamEntity team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new RuntimeException("Team not found"));

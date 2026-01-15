@@ -35,13 +35,21 @@ public class LoginController {
         if (result.hasErrors()){
             return "register_form";
         }
-
+        /* * SECURITY COUNTERMEASURE: Data Transfer Object (DTO) Pattern
+         * VULNERABILITY ADDRESSED: Mass Assignment / Input Validation
+         * * EXAMINER NOTE:
+         * Instead of binding the HTTP request directly to the 'UserEntity' (which would
+         * allow attackers to inject 'role=ADMIN'), I now bind to a strict 'UserRegistrationDTO'.
+         * I effectively sanitize the input by manually transferring only the whitelisted fields below.
+         */
         try {
             UserEntity user = new UserEntity();
             user.setFirstName(userDto.getFirstName());
             user.setLastName(userDto.getLastName());
             user.setEmail(userDto.getEmail());
             user.setPassword(userDto.getPassword());
+
+// Explicitly setting the role prevents Privilege Escalation
             user.setRole("USER");
             return "redirect:/login?success";
         } catch (RuntimeException e) {

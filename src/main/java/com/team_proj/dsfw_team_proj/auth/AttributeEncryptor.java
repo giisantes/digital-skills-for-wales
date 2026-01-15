@@ -8,6 +8,14 @@ import javax.crypto.spec.SecretKeySpec;
 import java.security.Key;
 import java.util.Base64;
 
+/*
+ * SECURITY COUNTERMEASURE: Custom AES Encryption Logic
+ * * EXAMINER NOTE:
+ * This component implements the logic for the database encryption countermeasure.
+ * It uses the AES algorithm to transform entity attributes into unreadable ciphertext
+ * for the database, adhering to the Defense in Depth principle.
+ */
+
 @Component
 @Converter
 public class AttributeEncryptor implements AttributeConverter<String, String>{

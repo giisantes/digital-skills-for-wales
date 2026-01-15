@@ -11,6 +11,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
+/*
+ * SECURITY CONFIGURATION UPDATE:
+ * Enabled @EnableMethodSecurity to allow the use of @PreAuthorize annotations
+ * in the Controller layer, replacing the insecure imperative checks.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity

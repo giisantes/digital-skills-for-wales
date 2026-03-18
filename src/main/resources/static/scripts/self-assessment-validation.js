@@ -2,9 +2,8 @@ function getCategoryQuestions(sectionEl) {
     return Array.from(sectionEl.querySelectorAll(".govuk-form-group"));
 }
 
-// Returns true if a checkbox has been selected
+// Returns true if ANy of the radio buttons inside this question are checked.
 function isQuestionAnswered(questionEl) {
-    // Check for Radio or Checkbox (Rating Scale, Yes/No, Multiple Choice)
     return questionEl.querySelector("input[type='radio']:checked") !== null;
 }
 
@@ -77,7 +76,7 @@ function getCategoryName(sectionEl) {
     return sectionEl.querySelector("h2").innerText.trim();
 }
 
-// Clear all inputs inside a category-section
+// Clear all radio inputs inside a category-section
 function clearCategory(sectionEl) {
     const radios = sectionEl.querySelectorAll("input[type='radio']");
 
@@ -86,9 +85,11 @@ function clearCategory(sectionEl) {
     saved.answers = saved.answers || {};
 
     radios.forEach(r => {
+        // Uncheck in the UI
         r.checked = false;
 
-        if(r.name && r.name.startsWith("answers{")) {
+        // If this radio corresponds to a skill, remove it from saved answers
+        if (r.name && r.name.startsWith("answers[")) {
             const skillId = r.name.replace("answers[", "").replace("]", "");
             delete saved.answers[skillId];
         }
@@ -131,20 +132,18 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("selfAssessment.activeTab", targetId);
     }
 
-    // Progress bar update
+    // Progres bar update
     function updateProgress() {
         const allQuestions = document.querySelectorAll(".govuk-form-group").length;
         const answered = document.querySelectorAll("input[type='radio']:checked").length;
 
-        const percent = Math.round(answered / allQuestions * 100);
+        const percent = Math.round((answered / allQuestions) * 100);
 
         const bar = document.getElementById("progress-bar");
         const text = document.getElementById("progress-text");
 
-        if (bar && text) {
-            bar.style.width = percent + "%";
-            text.textContent = `Progress: ${percent}% complete`;
-        }
+        bar.style.width = percent + "%";
+        text.textContent = `Progress: ${percent}% complete`;
     }
 
     // call on load
@@ -155,16 +154,17 @@ document.addEventListener("DOMContentLoaded", () => {
         r.addEventListener("change", updateProgress);
     });
 
+
+
     // auto-saving answers
     document.querySelectorAll("input[type='radio']").forEach(radio => {
         radio.addEventListener("change", () => {
             const skillId = radio.name.replace("answers[", "").replace("]", "");
+            const value = radio.value;
 
             const saved = JSON.parse(localStorage.getItem("selfAssessment") || "{}");
 
             saved.answers = saved.answers || {};
-            // Note: For checkbox groups (multiple choice), simple key-value overwrites.
-            // If strictly single-select per ID, this works.
             saved.answers[skillId] = value;
 
             localStorage.setItem("selfAssessment", JSON.stringify(saved));
@@ -176,12 +176,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (savedData.answers) {
         Object.entries(savedData.answers).forEach(([skillId, value]) => {
-
-            const radio = document.querySelector(`input[name="answers[${skillId}]"]
-            [value="${value}"]`);
-                if (radio) radio.checked = true;
-
-
+            const radio = document.querySelector(`input[name="answers[${skillId}]"][value="${value}"]`);
+            if (radio) radio.checked = true;
         });
 
         updateProgress();

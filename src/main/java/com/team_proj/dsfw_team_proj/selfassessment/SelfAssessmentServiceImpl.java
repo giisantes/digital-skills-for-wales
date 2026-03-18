@@ -55,9 +55,6 @@ public class SelfAssessmentServiceImpl implements SelfAssessmentService {
             Long skillId = entry.getKey();
             Integer score = entry.getValue();
 
-            if (score == null) {
-                continue;
-            }
 
             SkillsEntity skill = skillRepository.findById(skillId).orElse(null);
 
@@ -82,17 +79,4 @@ public class SelfAssessmentServiceImpl implements SelfAssessmentService {
         return submissionRepository.findByUserOrderBySubmittedAtDesc(currentUser);
     }
 
-    @Override
-    public AssessmentSubmission getLatestSubmission(Long userId) {
-        UserEntity user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return null;
-        }
-
-        List<AssessmentSubmission> submissions = submissionRepository.findByUserOrderBySubmittedAtDesc(user);
-        if (submissions != null && !submissions.isEmpty()) {
-            return submissions.get(0);
-        }
-        return null;
-    }
 }

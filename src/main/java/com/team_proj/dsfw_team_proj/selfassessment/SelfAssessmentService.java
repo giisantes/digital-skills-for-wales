@@ -9,6 +9,4 @@ public interface SelfAssessmentService {
     void saveSubmission(Map<Long, Integer> userAnswers);
 
     List<AssessmentSubmission> getAllSubmissions();
-
-    AssessmentSubmission getLatestSubmission(Long userId);
 }

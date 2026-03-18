@@ -69,7 +69,7 @@
                           th:object="${assessmentForm}"
                           method="post">
 
-                        <!-- Error Summary (initially hidden) -->
+                    <!-- Error Summary (initially hidden) -->
                         <div id="error-summary"
                              class="govuk-error-summary govuk-!-display-none"
                              aria-labelledby="error-summary-title"
@@ -127,7 +127,7 @@
                             <div th:each="skill : ${entry.value}"
                                  class="govuk-form-group govuk-!-margin-bottom-6"
                                  th:classappend="${validationErrors?.incompleteQuestions?.contains(entry.key.name + ': ' + skill.name)} ? ' question-warning'">
-                                <fieldset class="govuk-fieldset" th:aria-describedby="'hint-' + ${skill.id}">
+                            <fieldset class="govuk-fieldset" th:aria-describedby="'hint-' + ${skill.id}">
 
                                     <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
                                         <h3 class="govuk-fieldset__heading" th:text="${skill.name}">
@@ -146,7 +146,7 @@
                                                    th:field="*{answers[__${skill.id}__]}"
                                                    th:value="${i}"
                                                    th:id="'skill-'+${skill.id}+'-val-'+${i}"
-                                            >
+                                                   >
                                             <label class="govuk-label govuk-radios__label"
                                                    th:for="'skill-'+${skill.id}+'-val-'+${i}"
                                                    th:text="${i}">

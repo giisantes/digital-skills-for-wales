@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface AssessmentResponseRepository extends JpaRepository<AssessmentResponse, Long> {
 
+    // You can add custom queries here if needed, e.g., finding by submission ID
+
 }

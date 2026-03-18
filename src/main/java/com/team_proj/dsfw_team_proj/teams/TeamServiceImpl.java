@@ -2,8 +2,8 @@ package com.team_proj.dsfw_team_proj.teams;
 
 import com.team_proj.dsfw_team_proj.auth.UserEntity;
 import com.team_proj.dsfw_team_proj.auth.UserService;
-import com.team_proj.dsfw_team_proj.manager.TeamMemberDTO;
 import com.team_proj.dsfw_team_proj.notifications.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class TeamServiceImpl implements TeamService {
@@ -287,17 +286,4 @@ public class TeamServiceImpl implements TeamService {
         teamRepository.save(team);
     }
 
-    @Override
-    public List<TeamMemberDTO> getTeamMembers(Long teamId) {
-        List <TeamMembershipEntity> memberships = membershipRepository.findAllByTeamId(teamId);
-
-        return memberships.stream()
-                .map(membership -> new TeamMemberDTO(
-                        membership.getUser().getId(),
-                        membership.getUser().getEmail(),
-                        membership.getRole().name(),
-                        null
-                ))
-                .collect(Collectors.toList());
-    }
 }

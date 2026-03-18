@@ -5,31 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Self-Assessment Admin</title>
     <meta name="theme-color" content="#0b0c0c">
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
 
+    <!-- Stylesheets -->
     <link rel="stylesheet" th:href="@{/styles/govuk-frontend.css}">
     <link rel="stylesheet" th:href="@{/styles/global.css}">
     <link rel="stylesheet" th:href="@{/styles/header-footer.css}">
     <link rel="stylesheet" th:href="@{/styles/self-assessment/self-assessment-admin.css}">
 
+    <!-- Favicons -->
     <link rel="icon" type="image/x-icon" th:href="@{/govuk-assets/images/favicon.ico}">
     <link rel="mask-icon" color="#0b0c0c" th:href="@{/govuk-assets/images/govuk-mask-icon.svg}">
 </head>
-
-<style>
-    .recommendation-wrapper {
-        overflow: hidden;
-        max-height: 0;
-        opacity: 0;
-        transition: max-height 0.35s ease, opacity 0.25s ease;
-    }
-
-    .recommendation-wrapper.active {
-        max-height: 1200px;
-        opacity: 1;
-    }
-</style>
 
 <body class="govuk-template__body dsfw-page">
 
@@ -68,6 +54,7 @@
             </div>
         </div>
 
+        <!-- Success message from server -->
         <div th:if="${success}" class="govuk-notification-banner" role="alert" style="border-color: #00703c;">
             <div class="govuk-notification-banner__header" style="background-color: #00703c;">
                 <h2 class="govuk-notification-banner__title">Success</h2>
@@ -130,9 +117,8 @@
                         <caption class="govuk-table__caption govuk-table__caption--m">Questions / Skills</caption>
                         <thead class="govuk-table__head">
                         <tr class="govuk-table__row">
-                            <th scope="col" class="govuk-table__header" style="width: 55%;">Skill / Question Text</th>
-                            <th scope="col" class="govuk-table__header" style="width: 25%;">Tags</th>
-                            <th scope="col" class="govuk-table__header" style="width: 20%;">Actions</th>
+                            <th scope="col" class="govuk-table__header" style="width: 70%;">Skill / Question Text</th>
+                            <th scope="col" class="govuk-table__header">Actions</th>
                         </tr>
                         </thead>
                         <tbody class="govuk-table__body">
@@ -143,79 +129,11 @@
                                 <form th:id="'skill-edit-' + ${skill.id}"
                                       th:action="@{'/admin/self-assessment/skills/' + ${skill.id} + '/edit'}"
                                       method="post"
-                                      class="inline-edit-form govuk-inset-text govuk-!-margin-top-0 edit-skill-form">
-
-                                    <div class="govuk-form-group">
-                                        <label class="govuk-label" th:for="'edit-type-' + ${skill.id}">Question type</label>
-                                        <select class="govuk-select question-type-select" th:id="'edit-type-' + ${skill.id}" name="questionType" required>
-                                            th:onchange="'toggleOptionsField(this, \'edit-options-group-' + ${skill.id} + '\')'">
-                                            <option value="RATING_SCALE" th:selected="${skill.questionType.name() == 'RATING_SCALE'}">Rating Scale (1-5)</option>
-                                            <option value="YES_NO" th:selected="${skill.questionType.name() == 'YES_NO'}">Yes/No</option>
-                                            <option value="MULTIPLE_CHOICE" th:selected="${skill.questionType.name() == 'MULTIPLE_CHOICE'}">Multiple Choice</option>
-                                            <option value="DROPDOWN" th:selected="${skill.questionType.name() == 'DROPDOWN'}">Dropdown</option>
-                                        </select>
-                                    </div>
-
+                                      class="inline-edit-form govuk-inset-text govuk-!-margin-top-0">
                                     <div class="govuk-form-group">
                                         <label class="govuk-label" th:for="'input-skill-' + ${skill.id}">Edit question text</label>
-                                        <textarea class="govuk-textarea" th:id="'input-skill-' + ${skill.id}" name="name" rows="3"
-                                                  th:text="${skill.name}" required></textarea>
+                                        <input class="govuk-input" th:id="'input-skill-' + ${skill.id}" type="text" name="name" th:value="${skill.name}" required />
                                     </div>
-
-                                    <div class="options-builder" style="display: none;">
-                                        <div class="govuk-form-group">
-                                            <label class="govuk-label" th:for="'edit-option-input-' + ${skill.id}">Add choice</label>
-                                            <div class="govuk-hint">
-                                                Enter a choice and click "Add choice" to add it to the list
-                                            </div>
-                                            <div style="display: flex; gap: 10px;">
-                                                <input class="govuk-input option-input" th:id="'edit-option-input-' + ${skill.id}" type="text" placeholder="e.g., Beginner">
-                                                <button type="button" class="govuk-button govuk-button--secondary add-option-btn">Add choice</button>
-                                            </div>
-                                        </div>
-
-                                        <div class="options-list govuk-!-margin-bottom-6">
-                                            <h4 class="govuk-heading-s">Choices added:</h4>
-
-                                            <p class="govuk-hint no-options-message">No choices added yet</p>
-
-                                            <table class="govuk-table options-table govuk-!-display-none">
-                                                <thead class="govuk-table__head">
-                                                <tr class="govuk-table__row">
-                                                    <th class="govuk-table__header">#</th>
-                                                    <th class="govuk-table__header">Choice</th>
-                                                    <th class="govuk-table__header">Actions</th>
-                                                </tr>
-                                                </thead>
-                                                <tbody class="govuk-table__body options-table-body"></tbody>
-                                            </table>
-                                        </div>
-
-                                        <input type="hidden" name="options" class="options-hidden-field" th:value="${skill.options}">
-                                    </div>
-
-                                    <div class="recommendation-block govuk-!-margin-top-4"></div>
-
-                                    <div class="govuk-form-group tag-selector"
-                                         th:attr="data-skill-id=${skill.id}">
-
-                                        <label class="govuk-label">Apply Outcomes</label>
-                                        <div class="govuk-hint">Select one or more tags for this question.</div>
-
-                                        <div class="tag-list">
-                                            <div th:each="tag : ${allTags}">
-                                                <label class="govuk-checkboxes__item">
-                                                    <input type="checkbox"
-                                                           class="govuk-checkboxes__input tag-checkbox"
-                                                           name="tagIds"
-                                                           th:value="${tag.id}"
-                                                           th:checked="${skill.tags.contains(tag)}" />
-                                                    <span class="govuk-checkboxes__label" th:text="${tag.name}"></span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-
                                     <div class="govuk-button-group">
                                         <button type="submit" class="govuk-button govuk-!-margin-bottom-0">Save</button>
                                         <button type="button"
@@ -224,23 +142,6 @@
                                     </div>
                                 </form>
                             </td>
-
-                            <td class="govuk-table__cell">
-                                <div class="skill-tag-list">
-
-                                    <span class="govuk-hint"
-                                          th:if="${#lists.isEmpty(skill.tags)}">
-                                        No tags
-                                    </span>
-
-                                    <span th:each="tag : ${skill.tags}"
-                                          class="govuk-tag govuk-tag--blue govuk-!-margin-right-1 govuk-!-margin-bottom-1"
-                                          th:text="${tag.name}">
-
-                                    </span>
-                                </div>
-                            </td>
-
                             <td class="govuk-table__cell">
                                 <div class="action-buttons">
                                     <button type="button"
@@ -272,184 +173,18 @@
                             <h3 class="govuk-summary-card__title">Add new skill</h3>
                         </div>
                         <div class="govuk-summary-card__content">
-                            <form th:action="@{'/admin/self-assessment/skills/add'}" method="post" class="add-skill-form">
+                            <form th:action="@{'/admin/self-assessment/skills/add'}" method="post">
                                 <input type="hidden" name="categoryId" th:value="${category.id}" />
-
-                                <div class="govuk-form-group">
-                                    <label class="govuk-label" for="new-skill-type">Question type</label>
-                                    <select class="govuk-select question-type-select" id="new-skill-type" name="questionType" required>
-                                        <option value="RATING_SCALE">Rating Scale (1-5)</option>
-                                        <option value="YES_NO">Yes/No</option>
-                                        <option value="MULTIPLE_CHOICE">Multiple Choice</option>
-                                        <option value="DROPDOWN">Dropdown</option>
-                                    </select>
-                                </div>
-
                                 <div class="govuk-form-group">
                                     <label class="govuk-label">Question text</label>
                                     <div id="skill-hint" class="govuk-hint">
                                         Enter the text as it should appear to the user.
                                     </div>
-                                    <textarea class="govuk-textarea" name="name" rows="3" required></textarea>
+                                    <div class="flex-row">
+                                        <input class="govuk-input" type="text" name="name" aria-describedby="skill-hint" required />
+                                        <button type="submit" class="govuk-button govuk-!-margin-bottom-0">Add</button>
+                                    </div>
                                 </div>
-
-                                <div class="options-builder" style="display: none;">
-                                    <div class="govuk-form-group">
-                                        <label class="govuk-label" for="new-option-input">Add choice</label>
-                                        <div class="govuk-hint">
-                                            Enter a choice and click "Add choice" to add it to the list
-                                        </div>
-                                        <div style="display: flex; gap: 10px;">
-                                            <input class="govuk-input option-input" id="new-option-input" type="text" placeholder="e.g., Beginner">
-                                            <button type="button" class="govuk-button govuk-button--secondary add-option-btn">Add choice</button>
-                                        </div>
-                                    </div>
-
-                                    <div class="options-list govuk-!-margin-bottom-6">
-                                        <h4 class="govuk-heading-s">Choices added:</h4>
-
-                                        <p class="govuk-hint no-options-message">No choices added yet</p>
-
-                                        <table class="govuk-table options-table govuk-!-display-none">
-                                            <thead class="govuk-table__head">
-                                            <tr class="govuk-table__row">
-                                                <th class="govuk-table__header">#</th>
-                                                <th class="govuk-table__header">Choice</th>
-                                                <th class="govuk-table__header">Actions</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody class="govuk-table__body options-table-body"></tbody>
-                                        </table>
-                                    </div>
-
-
-                                    <input type="hidden" name="options" class="options-hidden-field">
-                                </div>
-
-                                <div class="recommendation-wrapper active">
-                                    <div class="recommendation-block govuk-!-margin-top-4"></div>
-                                </div>
-
-                                <details class="govuk-details" data-module="govuk-details">
-
-                                    <summary class="govuk-details__summary">
-                                        <span class="govuk-details__summary-text">
-                                            Manage Outcomes
-                                        </span>
-                                    </summary>
-                                    <div class="govuk-summary-card">
-                                        <div class="govuk-summary-card__title-wrapper">
-                                            <h3 class="govuk-summary-card__title">Manage Outcomes</h3>
-                                        </div>
-
-                                        <div class="govuk-summary-card__content">
-
-                                            <table class="govuk-table">
-                                                <thead class="govuk-table__head">
-                                                <tr class="govuk-table__row">
-                                                    <th scope="col" class="govuk-table__header">Outcome Name</th>
-                                                    <th scope="col" class="govuk-table__header" style="width: 250px;">Actions</th>
-                                                </tr>
-                                                </thead>
-
-                                                <tbody class="govuk-table__body manage-tags-table-body">
-
-                                                <tr class="govuk-table__row" th:each="tag : ${allTags}" th:attr="data-tag-id=${tag.id}">
-
-                                                    <td class="govuk-table__cell">
-                                                        <span class="tag-name" th:text="${tag.name}"></span>
-
-                                                        <input class="govuk-input tag-edit-input"
-                                                               type="text"
-                                                               th:value="${tag.name}"
-                                                               style="display:none; width: 200px;" />
-                                                    </td>
-
-                                                    <td class="govuk-table__cell">
-
-                                                        <button type="button"
-                                                                class="govuk-button govuk-button--secondary edit-tag-btn"
-                                                                style="margin-right: 10px;">
-                                                            Edit
-                                                        </button>
-
-                                                        <button type="button"
-                                                                class="govuk-button save-tag-btn"
-                                                                style="display:none; margin-right: 10px;">
-                                                            Save
-                                                        </button>
-
-                                                        <button type="button"
-                                                                class="govuk-button govuk-button--warning deactivate-tag-btn">
-                                                            Deactivate
-                                                        </button>
-                                                    </td>
-
-                                                </tr>
-
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="add-tag-block govuk-!-margin-top-4">
-                                        <button type="button"
-                                                class="govuk-button govuk-button--secondary"
-                                                onclick="toggleNewTagInput(this)">
-                                            Add Outcome
-                                        </button>
-
-                                        <div class="new-tag-input govuk-!-margin-top-2 govuk-!-padding-4"
-                                             style="display:none; background-color: #f3f2f1; border-left: 5px solid #b1b4b6;">
-
-                                            <div class="govuk-form-group govuk-!-margin-bottom-0">
-                                                <label class="govuk-label govuk-!-font-weight-bold" for="new-tag-name">
-                                                    Tag name
-                                                </label>
-
-                                                <div style="display: flex; align-items: flex-start; gap: 15px;">
-                                                    <input class="govuk-input govuk-!-width-two-thirds new-tag-name"
-                                                           id="new-tag-name"
-                                                           type="text"
-                                                           placeholder="e.g. Leadership"
-                                                           autocomplete="off">
-
-                                                    <button type="button"
-                                                            class="govuk-button create-tag-btn"
-                                                            style="margin-bottom: 0;">
-                                                        Save Tag
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </details>
-
-                                <details class="govuk-details" data-module="govuk-details">
-
-                                    <summary class="govuk-details__summary">
-                                        <span class="govuk-details__summary-text">
-                                            Apply Outcomes
-                                        </span>
-                                    </summary>
-                                    <div class="govuk-form-group tag-selector">
-                                        <label class="govuk-label">Apply Outcomes</label>
-                                        <div class="govuk-hint">Select one or more outcome for this question.</div>
-
-                                        <div class="tag-list">
-                                            <div th:each="tag : ${allTags}">
-                                                <label class="govuk-checkboxes__item">
-                                                    <input type="checkbox"
-                                                           class="govuk-checkboxes__input tag-checkbox"
-                                                           name="tagIds"
-                                                           th:value="${tag.id}" />
-                                                    <span class="govuk-checkboxes__label" th:text="${tag.name}"></span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </details>
-
-                                <button type="submit" class="govuk-button">Add question</button>
                             </form>
                         </div>
                     </div>
@@ -474,6 +209,7 @@
                             <td class="govuk-table__cell">
                                 <span th:id="'cat-manage-name-' + ${category.id}" th:text="${category.name}"></span>
 
+                                <!-- Inline edit form for category in manage section -->
                                 <form th:id="'cat-manage-edit-' + ${category.id}"
                                       th:action="@{'/admin/self-assessment/categories/' + ${category.id} + '/edit'}"
                                       method="post"

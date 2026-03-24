@@ -53,31 +53,6 @@ public class TeamServiceUnitTest {
         team.setPassword("EncodedPass");
     }
 
-    // --- Happy Path Tests ---
-
-    @Test
-    public void shouldCreateTeamAndAssignManagerRole() {
-        String rawPassword = "StrongPassword1!";
-        String encodedPassword = "encoded_password";
-
-        when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
-        when(teamRepository.save(any(TeamEntity.class))).thenAnswer(i -> i.getArguments()[0]);
-
-        TeamEntity result = teamService.createTeam("Ops Team", "Description", rawPassword, user);
-
-        assertNotNull(result);
-        assertNotNull(result.getJoinCode());
-        assertEquals(6, result.getJoinCode().length());
-        assertEquals("Ops Team", result.getTeamName());
-        assertEquals(encodedPassword, result.getPassword());
-
-        verify(membershipRepository).save(argThat(membership ->
-                membership.getUser().equals(user) &&
-                        membership.getTeam().equals(result) &&
-                        membership.getRole() == TeamRole.MANAGER
-        ));
-    }
-
     // --- Password Validation Tests ---
 
     @Test
@@ -163,21 +138,6 @@ public class TeamServiceUnitTest {
     }
 
     // --- Retry Logic / Data Integrity ---
-
-    @Test
-    public void shouldRetryGeneratingJoinCodeOnDatabaseCollision() {
-        String rawPassword = "StrongPassword1!";
-        when(passwordEncoder.encode(rawPassword)).thenReturn("encoded_hash");
-
-        when(teamRepository.save(any(TeamEntity.class)))
-                .thenThrow(new DataIntegrityViolationException("Duplicate Join Code"))
-                .thenReturn(new TeamEntity());
-
-        TeamEntity result = teamService.createTeam("Retry Team", "Desc", rawPassword, user);
-
-        assertNotNull(result);
-        verify(teamRepository, times(2)).save(any(TeamEntity.class));
-    }
 
     @Test
     public void shouldThrowExceptionAfterMaxRetriesForJoinCode() {

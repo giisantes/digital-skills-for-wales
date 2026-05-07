@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.team_proj.dsfw_team_proj.selfassessment.AssessmentResponseRepository;
 
 @Service
 public class SelfAssessmentServiceImpl implements SelfAssessmentService {
@@ -19,12 +20,14 @@ public class SelfAssessmentServiceImpl implements SelfAssessmentService {
     private final SkillRepository skillRepository;
     private final AssessmentSubmissionRepository submissionRepository;
     private final UserRepository userRepository;
+    private final AssessmentResponseRepository assessmentResponseRepository;
 
-    public SelfAssessmentServiceImpl(CategoryRepository categoryRepository, SkillRepository skillRepository, AssessmentSubmissionRepository submissionRepository, UserRepository userRepository) {
+    public SelfAssessmentServiceImpl(CategoryRepository categoryRepository, SkillRepository skillRepository, AssessmentSubmissionRepository submissionRepository, UserRepository userRepository, AssessmentResponseRepository assessmentResponseRepository) {
         this.categoryRepository = categoryRepository;
         this.skillRepository = skillRepository;
         this.submissionRepository = submissionRepository;
         this.userRepository = userRepository;
+        this.assessmentResponseRepository = assessmentResponseRepository;
     }
 
 
@@ -46,8 +49,11 @@ public class SelfAssessmentServiceImpl implements SelfAssessmentService {
     @Override
     @Transactional
     public void saveSubmission(Map<Long, Integer> userAnswers) {
+
         AssessmentSubmission submission = new AssessmentSubmission();
         submission.setUser(getCurrentUser());
+
+        AssessmentSubmission savedSubmission = submissionRepository.save(submission);
 
         List<AssessmentResponse> responseList = new ArrayList<>();
 
@@ -55,22 +61,19 @@ public class SelfAssessmentServiceImpl implements SelfAssessmentService {
             Long skillId = entry.getKey();
             Integer score = entry.getValue();
 
-
             SkillsEntity skill = skillRepository.findById(skillId).orElse(null);
 
             if (skill != null) {
                 AssessmentResponse response = new AssessmentResponse();
                 response.setSkill(skill);
                 response.setScore(score);
-                response.setSubmission(submission);
+                response.setSubmission(savedSubmission);
 
                 responseList.add(response);
             }
         }
-
-        submission.setResponses(responseList);
-
-        submissionRepository.save(submission);
+        // the optimisation: Explicitly batch save all responses at once
+        assessmentResponseRepository.saveAll(responseList);
     }
 
     @Override
